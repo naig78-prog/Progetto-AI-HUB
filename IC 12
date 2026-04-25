@@ -1,0 +1,522 @@
+import React, { useState } from 'react';
+import { 
+  BookOpen, Users, Cpu, ShieldCheck, Leaf, Globe, 
+  MessageCircle, HeartHandshake, ChevronDown, ChevronUp, 
+  Target, GraduationCap, Building, Layout, Lightbulb,
+  Sparkles, Loader2
+} from 'lucide-react';
+
+// --- DATI ESTRATTI DAL DOCUMENTO ---
+
+const area1Modules = [
+  {
+    title: "1.1 Formazione dei Formatori",
+    subtitle: "Mentor di Dipartimento",
+    icon: <Users className="w-8 h-8 text-blue-500" />,
+    obiettivo: "Trasformare i docenti referenti in nodi di diffusione dell'innovazione.",
+    contenuti: "Peer Mentoring, Job Shadowing, Design Thinking. L'IA usata per ideare soluzioni a problemi didattici quotidiani.",
+    output: "Creazione di un 'Protocollo di Dipartimento per l'IA' (standard etici e linee guida anti-plagio)."
+  },
+  {
+    title: "1.2 Formazione della Segreteria",
+    subtitle: "DS, DSGA, Amministrativi e ATA",
+    icon: <Building className="w-8 h-8 text-blue-500" />,
+    obiettivo: "Modernizzare l'ufficio, rendendolo un ambiente 'AI-ready'.",
+    contenuti: "Assistenti virtuali per reportistica PNRR, sintesi circolari, gestione posta, focus su GDPR e anonimizzazione dati.",
+    output: "Bozze documentali rapide, maggior tempo per supporto strategico alla dirigenza."
+  },
+  {
+    title: "1.3 Etica, Privacy e Digital Literacy",
+    subtitle: "Corpo Docente",
+    icon: <ShieldCheck className="w-8 h-8 text-blue-500" />,
+    obiettivo: "Consolidare una cittadinanza digitale consapevole e un uso etico dell'IA.",
+    contenuti: "Analisi bias algoritmici, allucinazioni, diritto d'autore. Workshop di Prompt Engineering etico e inclusivo.",
+    output: "Capacità di valutare gli strumenti e integrare l'IA mantenendo la supervisione pedagogica."
+  }
+];
+
+const area2Modules = [
+  {
+    title: "2.1 Area Matematica",
+    subtitle: "Bottega artigiana moderna",
+    icon: <Layout className="w-8 h-8 text-emerald-500" />,
+    focus: "Metodologie costruttiviste. Costruzione e manipolazione di artefatti concreti.",
+    attivita: "Modelli concreti e simulazioni virtuali geometriche/aritmetiche. L'IA come 'assistente di bottega' per generare varianti, analizzare dati e creare portfoli digitali."
+  },
+  {
+    title: "2.2 Area Italiano",
+    subtitle: "Digital Philology e Tutor Socratico",
+    icon: <BookOpen className="w-8 h-8 text-emerald-500" />,
+    focus: "Sviluppo del pensiero critico. L'IA come tutor socratico, non generatore passivo.",
+    attivita: "Revisione stilistica guidata, analisi dei bias nei testi storici. Studenti come 'validatori filologici' che confermano le asserzioni dell'IA citando le fonti."
+  },
+  {
+    title: "2.3 Area Scienze e Tecnologia",
+    subtitle: "Monitoraggio e Orto 4.0",
+    icon: <Leaf className="w-8 h-8 text-emerald-500" />,
+    focus: "Biodiversità e corretta alimentazione tramite gestione aree verdi scolastiche.",
+    attivita: "Raccolta/analisi dati ambientali. Uso dell'IA per classificare specie botaniche o identificare parassiti tramite computer vision. Unione tra ecologia e tech."
+  },
+  {
+    title: "2.4 Lingue Straniere (L2)",
+    subtitle: "Conversazione Immersiva",
+    icon: <Globe className="w-8 h-8 text-emerald-500" />,
+    focus: "Superare l'ansia da prestazione e potenziare la fluidità con tutor virtuali adattivi.",
+    attivita: "Scenari interattivi (es. mercato estero) con modulazione lessicale. Podcast multilingue e storytelling con correzione fonetica/sintattica dell'IA."
+  },
+  {
+    title: "2.5 Didattica NAI",
+    subtitle: "Mediazione e Ponti Culturali",
+    icon: <MessageCircle className="w-8 h-8 text-emerald-500" />,
+    focus: "Abbattimento barriere linguistiche per nuovi arrivi in Italia.",
+    attivita: "Trascrizione e traduzione 'live' durante le lezioni. Creazione di Glossari Visivi Aumentati generati dall'IA per facilitare l'apprendimento e ridurre l'isolamento."
+  },
+  {
+    title: "2.6 Didattica Inclusiva",
+    subtitle: "Empowerment Digitale (BES, DSA)",
+    icon: <HeartHandshake className="w-8 h-8 text-emerald-500" />,
+    focus: "Personalizzazione 'estrema' per equità. L'IA come strumento compensativo iper-flessibile.",
+    attivita: "Testi in mappe concettuali, sintesi vocali espressive, testi Easy-to-Read. Creazione di materiali multimodali aderenti al PEI/PDP."
+  }
+];
+
+const impacts = [
+  { title: "Equità attraverso la Personalizzazione", desc: "Lezioni declinate in livelli di difficoltà diversi, rispettando ritmi e linguaggi degli studenti." },
+  { title: "Feedback come Motore di Autostima", desc: "Restituzione di correzioni e feedback dettagliati in tempi rapidissimi per un recupero efficace." },
+  { title: "Sicurezza e Benessere Digitale", desc: "Ambiente digitale protetto e filtrato eticamente grazie a una dirigenza formata, riducendo rischi di contenuti tossici." },
+  { title: "Valorizzazione dell'Umanità", desc: "Meno burocrazia per i docenti = più 'tempo relazionale' ed emotivo a disposizione degli alunni." },
+  { title: "Educazione Critica Implicita", desc: "Osservando il docente correggere l'IA, lo studente impara il 'dubbio sistematico' e il valore del pensiero umano divergente." }
+];
+
+const faqs = [
+  { q: "Qual è il target minimo e cosa succede se non si raggiunge?", a: "Il target PNRR è di 50 unità formate entro fine 2026. Per sicurezza, abbiamo pianificato 23 edizioni per 170 posti, garantendo un'ampia rete di salvataggio." },
+  { q: "Il personale ATA può partecipare ai laboratori con gli studenti?", a: "Sì, la loro integrazione nei laboratori Area 2 è auspicabile per una visione sistemica, anche se la formazione specifica principale è nell'Area 1." },
+  { q: "Come dimostriamo il coinvolgimento degli studenti?", a: "Tramite i registri e gli 'artefatti digitali' prodotti (database dell'orto, podcast, mappe). Sono la prova della ricerca-azione." },
+  { q: "I docenti formati possono formare altre scuole?", a: "Sì, il progetto punta a creare uno 'snodo formativo' (Area 1.1) che irradi competenze a livello territoriale regionale." },
+  { q: "L'IA non rischia di impigrire gli studenti nella scrittura?", a: "Al contrario. L'IA estende il pensiero. Lo studente è obbligato a criticare, validare e correggere l'output, compiendo un esercizio cognitivo superiore." }
+];
+
+// --- COMPONENTI UI ---
+
+const FaqItem = ({ question, answer }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div className="border border-slate-200/60 rounded-2xl mb-4 overflow-hidden bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300">
+      <button 
+        className="w-full px-6 py-5 text-left font-semibold flex justify-between items-center text-slate-800 hover:bg-slate-50/50 transition-colors"
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span className="pr-4">{question}</span>
+        <div className={`p-2 rounded-full transition-colors flex-shrink-0 ${isOpen ? 'bg-indigo-100' : 'bg-slate-100'}`}>
+          {isOpen ? <ChevronUp className="w-4 h-4 text-indigo-600" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
+        </div>
+      </button>
+      <div className={`overflow-hidden transition-all duration-500 ${isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+        <div className="px-6 pb-5 pt-2 text-slate-600 leading-relaxed border-t border-slate-100 mx-6">
+          {answer}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('intro');
+
+  // --- STATO E FUNZIONI PER INTEGRAZIONE GEMINI API ---
+  const apiKey = ""; 
+  const [isLoading, setIsLoading] = useState(false);
+  const [aiError, setAiError] = useState(null);
+  
+  // Stato Tool 1: Generatore
+  const [materia, setMateria] = useState('');
+  const [argomento, setArgomento] = useState('');
+  const [livello, setLivello] = useState('');
+  const [generatoreResult, setGeneratoreResult] = useState('');
+
+  // Stato Tool 2: Tutor Socratico
+  const [testoStudente, setTestoStudente] = useState('');
+  const [tutorResult, setTutorResult] = useState('');
+
+  const callGeminiAPI = async (prompt, systemInstruction) => {
+    setIsLoading(true);
+    setAiError(null);
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: { parts: [{ text: systemInstruction }] }
+        })
+      });
+      
+      if (!response.ok) throw new Error("Errore durante la comunicazione con l'API di Gemini");
+      
+      const data = await response.json();
+      return data.candidates?.[0]?.content?.parts?.[0]?.text || "Nessuna risposta generata.";
+    } catch (err) {
+      setAiError(err.message);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGeneraWorkshop = async () => {
+    if (!materia || !argomento) return;
+    const prompt = `Crea una breve proposta per un'attività laboratoriale di ${materia} sull'argomento '${argomento}' per studenti di ${livello || 'scuola'}. 
+    L'attività deve includere l'uso etico e consapevole dell'Intelligenza Artificiale come strumento di supporto alla didattica (es. brainstorming, simulazioni, revisione), seguendo i principi di una scuola antropocentrica.
+    Formatta la risposta in testo semplice con: 1. Obiettivo 2. Svolgimento dell'attività 3. Ruolo dell'IA.`;
+    
+    const systemInstruction = "Sei un Mentor di Dipartimento esperto in metodologie didattiche innovative (DigCompEdu).";
+    
+    const result = await callGeminiAPI(prompt, systemInstruction);
+    if (result) setGeneratoreResult(result);
+  };
+
+  const handleTutorSocratico = async () => {
+    if (!testoStudente) return;
+    const prompt = `Lo studente ha scritto il seguente testo/risposta: "${testoStudente}".
+    Invece di correggere direttamente o fornire la soluzione, poni UNA singola domanda aperta e stimolante che aiuti lo studente a riflettere criticamente sul testo, a trovare contraddizioni o ad approfondire. Sii incoraggiante ma sfidante.`;
+    
+    const systemInstruction = "Sei un Tutor Socratico virtuale progettato per sviluppare il pensiero critico degli studenti senza fornire risposte pronte.";
+    
+    const result = await callGeminiAPI(prompt, systemInstruction);
+    if (result) setTutorResult(result);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] font-sans text-slate-800 selection:bg-indigo-100 selection:text-indigo-900 overflow-x-hidden">
+      
+      {/* HEADER / HERO SECTION */}
+      <header className="relative bg-slate-900 text-white pt-24 pb-32 px-6 overflow-hidden">
+        {/* Elementi grafici di sfondo (Glow) */}
+        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-indigo-600/30 rounded-full blur-[120px] pointer-events-none"></div>
+        <div className="absolute bottom-[-20%] right-[-10%] w-[400px] h-[400px] bg-emerald-600/20 rounded-full blur-[100px] pointer-events-none"></div>
+        
+        <div className="max-w-5xl mx-auto relative z-10 text-center md:text-left">
+          <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-500/10 border border-indigo-400/30 rounded-full text-indigo-300 text-sm font-semibold mb-8 backdrop-blur-md shadow-lg">
+            <Cpu className="w-4 h-4" /> Snodo Formativo Territoriale PNRR
+          </div>
+          <h1 className="text-5xl md:text-6xl font-extrabold mb-6 tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-indigo-300">
+            Progetto AI-HUB
+          </h1>
+          <h2 className="text-2xl md:text-3xl text-slate-300 mb-8 font-light max-w-3xl leading-snug">
+            Laboratorio di Ricerca-Azione per una <span className="font-medium text-white border-b-2 border-indigo-500">Scuola Antropocentrica</span>.
+          </h2>
+          <p className="text-lg text-slate-400 max-w-3xl leading-relaxed">
+            Un'iniziativa d'eccellenza per trasformare la cultura digitale dell'Istituto. Non solo competenze tecniche, ma un utilizzo efficace, etico e consapevole dell'Intelligenza Artificiale come leva per la personalizzazione e l'inclusione.
+          </p>
+        </div>
+      </header>
+
+      {/* NAVIGAZIONE TABS FLUTTUANTE */}
+      <div className="sticky top-6 z-50 flex justify-center px-4 -mt-10 mb-16">
+        <div className="bg-white/90 backdrop-blur-xl border border-slate-200/50 shadow-xl shadow-slate-200/50 rounded-full p-1.5 flex gap-1 overflow-x-auto max-w-full" style={{scrollbarWidth: 'none'}}>
+          {[
+            { id: 'intro', label: 'Overview', icon: Target },
+            { id: 'area1', label: 'Staff', icon: Users },
+            { id: 'area2', label: 'Laboratori', icon: GraduationCap },
+            { id: 'impatto', label: 'Impatto', icon: Lightbulb },
+            { id: 'faq', label: 'FAQ', icon: MessageCircle },
+            { id: 'ai-lab', label: 'Lab AI ✨', icon: Sparkles },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-2 px-5 py-3 rounded-full font-semibold text-sm transition-all duration-300 flex-shrink-0 ${
+                activeTab === tab.id 
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200 scale-100' 
+                  : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100 scale-95'
+              }`}
+            >
+              <tab.icon className={`w-4 h-4 ${activeTab === tab.id ? 'text-indigo-200' : 'text-slate-400'}`} /> 
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* AREA CONTENUTI */}
+      <main className="max-w-5xl mx-auto px-6 pb-24 min-h-[50vh]">
+        
+        {/* TAB: INTRO E TARGET */}
+        {activeTab === 'intro' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+              <div>
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 mb-6">
+                  <Target className="w-6 h-6" />
+                </div>
+                <h3 className="text-3xl font-extrabold mb-4 text-slate-900 tracking-tight">Visione e Metodologia</h3>
+                <p className="text-lg text-slate-600 leading-relaxed mb-6">
+                  Attraverso la metodologia della <strong className="text-indigo-600 font-semibold">ricerca-azione</strong> (pianificazione, azione, osservazione, riflessione), personale e studenti collaborano in sinergia. L'IA non è una "scatola nera" che sostituisce, ma un alleato strategico.
+                </p>
+              </div>
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-100 to-emerald-50 rounded-3xl transform rotate-3 scale-105"></div>
+                <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-xl relative z-10">
+                   <h4 className="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                     <ShieldCheck className="w-5 h-5 text-emerald-500" /> Rete di Sicurezza
+                   </h4>
+                   <p className="text-slate-600 text-sm leading-relaxed">
+                     Per garantire il raggiungimento dell'obiettivo obbligatorio, il progetto è stato strutturato con una capacità formativa nettamente superiore al fabbisogno, assicurando la copertura totale anche in caso di eventuali defezioni.
+                   </p>
+                </div>
+              </div>
+            </div>
+
+            <h3 className="text-2xl font-extrabold mb-8 text-slate-900 text-center tracking-tight">Numeri e Target PNRR</h3>
+            <div className="grid md:grid-cols-3 gap-6">
+              {[
+                { label: "Target Minimo", value: "50", desc: "Personale da formare entro T4 2025", color: "text-indigo-600" },
+                { label: "Posti Pianificati", value: "170", desc: "Ampia riserva a garanzia del target", color: "text-blue-600" },
+                { label: "Edizioni Totali", value: "23", desc: "Tra Area 1 e Area 2", color: "text-emerald-600" }
+              ].map((stat, i) => (
+                <div key={i} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/60 text-center hover:-translate-y-1 hover:shadow-xl transition-all duration-300 group">
+                  <div className={`text-6xl font-black ${stat.color} mb-4 group-hover:scale-110 transition-transform duration-300 inline-block`}>
+                    {stat.value}
+                  </div>
+                  <div className="text-slate-800 font-bold text-sm uppercase tracking-widest mb-2">{stat.label}</div>
+                  <div className="text-sm text-slate-500">{stat.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: AREA 1 */}
+        {activeTab === 'area1' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="text-center mb-16 max-w-2xl mx-auto">
+              <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">Formazione dello Staff</h2>
+              <p className="text-slate-600 text-lg">Percorsi di approfondimento teorico-metodologico (DigCompEdu e DigComp 3.0) per costruire le fondamenta della transizione digitale dell'istituto.</p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-8">
+              {area1Modules.map((mod, idx) => (
+                <div key={idx} className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200/60 hover:-translate-y-2 hover:shadow-2xl hover:shadow-indigo-900/5 transition-all duration-300 flex flex-col group">
+                  <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-indigo-600 transition-all duration-300">
+                     {React.cloneElement(mod.icon, { className: "w-8 h-8 text-indigo-600 group-hover:text-white transition-colors" })}
+                  </div>
+                  <h3 className="text-xl font-bold text-slate-900 mb-2">{mod.title}</h3>
+                  <h4 className="text-sm font-bold text-indigo-600 uppercase tracking-wider mb-6">{mod.subtitle}</h4>
+                  
+                  <div className="space-y-4 text-sm text-slate-600 flex-grow">
+                    <p><strong className="text-slate-900">Obiettivo:</strong> {mod.obiettivo}</p>
+                    <p><strong className="text-slate-900">Contenuti:</strong> {mod.contenuti}</p>
+                  </div>
+                  
+                  <div className="mt-6 pt-6 border-t border-slate-100">
+                    <div className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Output Finale</div>
+                    <p className="text-sm text-slate-700 font-medium">{mod.output}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: AREA 2 */}
+        {activeTab === 'area2' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="text-center mb-16 max-w-2xl mx-auto">
+              <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">Laboratori di Ricerca-Azione</h2>
+              <p className="text-slate-600 text-lg">Il cuore pulsante del progetto: docenti e studenti sperimentano assieme le potenzialità della co-creazione digitale sul campo.</p>
+            </div>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {area2Modules.map((mod, idx) => (
+                <div key={idx} className="bg-white rounded-3xl p-8 shadow-sm border border-slate-200/60 hover:-translate-y-2 hover:shadow-2xl hover:shadow-emerald-900/5 transition-all duration-300 flex flex-col group relative overflow-hidden z-10">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-[100px] -z-10 transition-transform group-hover:scale-125"></div>
+                  <div className="flex items-start gap-4 mb-6 relative z-10">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-100 flex items-center justify-center flex-shrink-0 group-hover:rotate-12 transition-transform duration-300">
+                      {React.cloneElement(mod.icon, { className: "w-7 h-7 text-emerald-600" })}
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900 leading-tight mb-1">{mod.title}</h3>
+                      <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">{mod.subtitle}</span>
+                    </div>
+                  </div>
+                  <div className="text-sm text-slate-600 space-y-4 relative z-10">
+                    <p><strong className="text-slate-900 block mb-1">Focus:</strong> {mod.focus}</p>
+                    <p><strong className="text-slate-900 block mb-1">Attività:</strong> {mod.attivita}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB: IMPATTO */}
+        {activeTab === 'impatto' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="max-w-3xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">L'Effetto Moltiplicatore</h2>
+                <p className="text-slate-600 text-lg">Il progetto ha un impatto significativo sull'intera popolazione scolastica, anche al di fuori dei laboratori diretti.</p>
+              </div>
+
+              <div className="space-y-6 relative before:absolute before:inset-0 before:ml-7 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+                {impacts.map((item, idx) => (
+                  <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                    <div className="flex items-center justify-center w-14 h-14 rounded-full border-4 border-white bg-indigo-100 text-indigo-600 font-bold shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform group-hover:scale-110">
+                      {idx + 1}
+                    </div>
+                    <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 bg-white rounded-3xl border border-slate-200/60 shadow-sm hover:shadow-xl transition-all duration-300">
+                      <h3 className="text-xl font-bold text-slate-900 mb-2">{item.title}</h3>
+                      <p className="text-slate-600 leading-relaxed text-sm">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: FAQ */}
+        {activeTab === 'faq' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="max-w-3xl mx-auto">
+              <div className="text-center mb-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-slate-100 text-slate-600 mb-6 transform -rotate-6">
+                  <MessageCircle className="w-8 h-8" />
+                </div>
+                <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">Domande Frequenti</h2>
+                <p className="text-slate-600 text-lg">Chiarimenti operativi sul bando DM 219 e l'implementazione del progetto.</p>
+              </div>
+
+              <div className="space-y-2">
+                {faqs.map((faq, index) => (
+                  <FaqItem key={index} question={faq.q} answer={faq.a} />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB: AI LAB */}
+        {activeTab === 'ai-lab' && (
+          <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="text-center mb-16 max-w-3xl mx-auto relative">
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-indigo-400/20 rounded-full blur-[80px] -z-10"></div>
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white mb-6 shadow-lg shadow-indigo-500/30">
+                <Sparkles className="w-8 h-8" />
+              </div>
+              <h2 className="text-3xl font-extrabold text-slate-900 mb-4 tracking-tight">Laboratorio AI Interattivo</h2>
+              <p className="text-slate-600 text-lg">
+                Sperimenta in tempo reale le potenzialità dell'Intelligenza Artificiale applicate alla didattica.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Tool 1 */}
+              <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl shadow-indigo-900/5 border border-indigo-100/50 relative flex flex-col h-full group hover:border-indigo-300/50 transition-colors">
+                <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-indigo-400 to-purple-500 rounded-t-3xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                <h3 className="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-3">
+                  <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600"><Layout className="w-6 h-6" /></div>
+                  Generatore Workshop
+                </h3>
+                <p className="text-slate-500 mb-8">Genera un'idea laboratoriale integrando l'IA nella tua disciplina.</p>
+                
+                <div className="space-y-5 mb-8">
+                  {['Materia', 'Argomento', 'Livello Scolastico'].map((label, i) => {
+                    const stateMap = [materia, argomento, livello];
+                    const setStateMap = [setMateria, setArgomento, setLivello];
+                    const placeholders = ["es. Storia, Matematica...", "es. Rivoluzione Francese...", "es. Secondaria di Primo Grado"];
+                    return (
+                      <div key={i}>
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">{label}</label>
+                        <input 
+                          type="text" placeholder={placeholders[i]} 
+                          className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all"
+                          value={stateMap[i]} onChange={(e) => setStateMap[i](e.target.value)}
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="mt-auto">
+                  <button 
+                    onClick={handleGeneraWorkshop}
+                    disabled={isLoading || !materia || !argomento}
+                    className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-indigo-600 disabled:bg-slate-300 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-indigo-500/25"
+                  >
+                    {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+                    Genera Idea Didattica
+                  </button>
+                </div>
+
+                {generatoreResult && (
+                  <div className="mt-8 p-6 bg-indigo-50/50 rounded-2xl border border-indigo-100 text-sm text-slate-700 whitespace-pre-wrap leading-relaxed animate-in fade-in slide-in-from-top-2">
+                    {generatoreResult}
+                  </div>
+                )}
+              </div>
+
+              {/* Tool 2 */}
+              <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-xl shadow-emerald-900/5 border border-emerald-100/50 relative flex flex-col h-full group hover:border-emerald-300/50 transition-colors">
+                <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500 rounded-t-3xl opacity-50 group-hover:opacity-100 transition-opacity"></div>
+                <h3 className="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-3">
+                  <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600"><BookOpen className="w-6 h-6" /></div>
+                  Tutor Socratico
+                </h3>
+                <p className="text-slate-500 mb-8">Incolla un testo e lascia che l'IA ponga una domanda per stimolare il senso critico.</p>
+                
+                <div className="space-y-5 mb-8">
+                  <div>
+                    <label className="block text-sm font-semibold text-slate-700 mb-2">Testo dello Studente</label>
+                    <textarea 
+                      rows="6"
+                      placeholder="es. Penso che Napoleone sia stato solo un tiranno perché ha fatto molte guerre..." 
+                      className="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-none transition-all"
+                      value={testoStudente} onChange={(e) => setTestoStudente(e.target.value)}
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div className="mt-auto">
+                  <button 
+                    onClick={handleTutorSocratico}
+                    disabled={isLoading || !testoStudente}
+                    className="w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-emerald-600 disabled:bg-slate-300 text-white font-bold py-4 px-6 rounded-xl transition-all duration-300 shadow-lg hover:shadow-emerald-500/25"
+                  >
+                    {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <MessageCircle className="w-5 h-5" />}
+                    Interroga come Socrate
+                  </button>
+                </div>
+
+                {tutorResult && (
+                  <div className="mt-8 p-6 bg-emerald-50/50 rounded-2xl border border-emerald-100 text-slate-800 font-medium italic relative animate-in fade-in slide-in-from-top-2">
+                    <span className="text-5xl text-emerald-200 absolute top-2 left-2 select-none font-serif">"</span>
+                    <p className="relative z-10 px-4 pt-2 text-lg leading-relaxed">{tutorResult}</p>
+                    <span className="text-5xl text-emerald-200 absolute bottom-[-15px] right-4 select-none font-serif">"</span>
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {aiError && (
+              <div className="mt-8 p-4 bg-red-50 border border-red-200 text-red-600 rounded-2xl text-center font-medium max-w-2xl mx-auto shadow-sm">
+                Attenzione: Si è verificato un errore durante la chiamata API. ({aiError})
+              </div>
+            )}
+          </div>
+        )}
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="bg-slate-900 text-slate-400 py-12 text-center text-sm mt-auto relative overflow-hidden">
+         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent"></div>
+        <div className="max-w-5xl mx-auto px-6 relative z-10">
+          <div className="flex items-center justify-center gap-2 mb-4">
+             <ShieldCheck className="w-5 h-5 text-indigo-500" />
+          </div>
+          <p className="font-semibold text-slate-300">© 2026 IC VR 12 GOLOSINE - Transizione Digitale (Ex DM 219/2025)</p>
+          <p className="mt-2 text-slate-500">Progetto per una didattica innovativa, inclusiva e antropocentrica.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
